@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Uma surpresa para ti ❤️</title>
+<style>
+:root { --gold:#f4c430; --green:#1e9a4f; --red:#d9352b; --ink:#0b100c; --cream:#f7f1e1; }
+* { box-sizing:border-box; }
+body {
+  margin:0; min-height:100vh; display:grid; place-items:center; overflow-x:hidden;
+  color:var(--cream); background:
+  radial-gradient(ellipse at 50% 15%, #1f3a26 0%, #0f1c13 50%, #060906 100%);
+  font-family:Georgia, 'Times New Roman', serif;
+}
+.wrap { width:min(92vw,720px); padding:28px 16px 40px; text-align:center; }
+.eyebrow { color:var(--gold); letter-spacing:.28em; text-transform:uppercase; font:11px Arial,sans-serif; }
+h1 { font-size:clamp(28px,6vw,48px); font-weight:400; margin:12px 0 8px; }
+.intro { color:#d9d3bf; font:14px/1.6 Arial,sans-serif; margin:0 auto 24px; }
+.stage { width:min(78vw,430px); aspect-ratio:1; margin:0 auto 24px; position:relative; perspective:1400px; }
+.reveal {
+  position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  padding:24px; border:1px solid #3f6b3f; border-radius:4px; overflow:hidden;
+  background:linear-gradient(150deg,#16301d,#0a130c 60%,#2a2410);
+  box-shadow:0 20px 70px #000b; opacity:0; transform:scale(.92);
+  transition:opacity .8s .65s, transform .8s .65s;
+}
+.reveal .heart { color:var(--red); font-size:28px; margin-bottom:12px; }
+.reveal h2 { font-size:clamp(24px,5vw,39px); line-height:1.12; font-weight:400; margin:8px 0 14px; }
+.reveal p { font:14px/1.65 Arial,sans-serif; color:#e9e3d0; margin:5px 0; }
+.reveal .big { color:var(--gold); font:700 clamp(17px,3.8vw,25px)/1.35 Arial,sans-serif; letter-spacing:.04em; margin:12px 0; }
+.details { border-top:1px solid #3f7a4a; margin-top:17px; padding-top:14px; color:var(--gold); font:12px/1.8 Arial,sans-serif; letter-spacing:.12em; }
+.door {
+ position:absolute; top:0; bottom:0; width:50%; z-index:3; overflow:hidden;
+ background-image:url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSz7nQ2taiKEiUmUa9J4vFLCsPv1__UY8gLqt5jZfs5ASk097Y9WRJiW6fY&s=10');
+ background-size:200% 100%; background-repeat:no-repeat;
+ border:2px solid var(--gold); box-shadow:inset 0 0 35px #0009;
+ transition:transform 1.65s cubic-bezier(.7,0,.2,1); backface-visibility:hidden;
+}
+.left { left:0; background-position:left center; transform-origin:left center; border-right:1px solid var(--gold); }
+.right { right:0; background-position:right center; transform-origin:right center; border-left:1px solid var(--gold); }
+.stage.open .left { transform:rotateY(-112deg); }
+.stage.open .right { transform:rotateY(112deg); }
+.stage.open .reveal { opacity:1; transform:scale(1); }
+.seam { position:absolute; z-index:4; top:0; bottom:0; left:50%; width:3px; background:linear-gradient(var(--red),var(--gold),var(--green)); box-shadow:0 0 16px #f4c43099; transition:opacity .3s; }
+.stage.open .seam { opacity:0; }
+
+/* Faixa tricolor reggae */
+.stripe { display:flex; height:4px; width:120px; margin:14px auto 0; border-radius:2px; overflow:hidden; }
+.stripe i { flex:1; }
+.stripe i:nth-child(1){background:var(--red)} .stripe i:nth-child(2){background:var(--gold)} .stripe i:nth-child(3){background:var(--green)}
+.reveal .stripe.top { position:absolute; top:0; left:0; right:0; width:auto; margin:0; height:5px; border-radius:0; }
+
+/* Contagem decrescente (substitui o botão) */
+.countdown { color:var(--gold); font:700 12px Arial,sans-serif; letter-spacing:.18em; text-transform:uppercase; min-height:18px; transition:opacity .4s; }
+.countdown.hide { opacity:0; }
+
+/* Aviso discreto caso o navegador bloqueie o som */
+.sound-hint {
+  position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px); opacity:0; pointer-events:none;
+  background:var(--gold); color:#17130d; padding:12px 20px; border-radius:30px;
+  font:700 12px Arial,sans-serif; letter-spacing:.08em; box-shadow:0 8px 25px #0008, 0 0 0 3px var(--green);
+  transition:opacity .4s, transform .4s; z-index:10;
+}
+.sound-hint.show { opacity:1; transform:translate(-50%,0); pointer-events:auto; cursor:pointer; }
+
+.note { color:#9fae98; font:11px/1.6 Arial,sans-serif; margin-top:16px; }
+
+/* Leitor invisível mas DENTRO do ecrã (o Chrome pausa vídeos fora do ecrã) */
+#music { position:fixed; right:0; bottom:0; width:200px; height:200px; opacity:0; pointer-events:none; z-index:-1; }
+
+@media(max-width:420px) { .stage { width:86vw; } .reveal { padding:14px; } .reveal p {font-size:12px;} }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="eyebrow">Uma surpresa especial</div>
+  <div class="stripe"><i></i><i></i><i></i></div>
+  <h1>Há uma coisa à tua espera…</h1>
+  <p class="intro">Uma pequena surpresa. As portas vão abrir sozinhas…</p>
+
+  <div class="stage" id="stage" aria-label="Capa do álbum que se abre como duas portas">
+    <div class="reveal">
+      <div class="stripe top"><i></i><i></i><i></i></div>
+      <div class="heart">♥</div>
+      <h2>Surpresa!</h2>
+      <p>Amanhã não é uma noite qualquer…</p>
+      <div class="big">VAIS COM O LALO<br>VER O RICHIE CAMPBELL!</div>
+      <p>Prepara-te para cantar, dançar e aproveitar uma grande noite.</p>
+      <div class="details">5 DE DEZEMBRO · 21H00<br>OS BILHETES ESTÃO À TUA ESPERA</div>
+    </div>
+    <div class="door left"></div>
+    <div class="door right"></div>
+    <div class="seam"></div>
+  </div>
+
+  <div class="countdown" id="countdown">A abrir em 5…</div>
+  <p class="note">Dica: aumenta o som. ❤️</p>
+</main>
+
+<div id="music" aria-hidden="true"><div id="player"></div></div>
+<div class="sound-hint" id="soundHint">🔊 Toca no ecrã para ouvir a música</div>
+
+<script>
+const OPEN_DELAY = 5;               // segundos até abrir
+const VIDEO_ID   = '9i_5jmsW3kE';   // Richie Campbell — Elephant In The Room
+const START_AT   = 0;               // segundo do vídeo onde a música começa (salta a intro, se houver)
+
+const stage     = document.getElementById('stage');
+const countdown = document.getElementById('countdown');
+const hint      = document.getElementById('soundHint');
+
+let ytPlayer = null, ytReady = false, opened = false, playing = false, preloaded = false;
+
+/* ---------- YouTube IFrame API ---------- */
+const tag = document.createElement('script');
+tag.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(tag);
+
+window.onYouTubeIframeAPIReady = () => {
+  ytPlayer = new YT.Player('player', {
+    host: 'https://www.youtube-nocookie.com',
+    videoId: VIDEO_ID,
+    width: 200, height: 200,
+    playerVars: {
+      autoplay: 0, controls: 0, rel: 0, playsinline: 1,
+      origin: location.origin && location.origin !== 'null' ? location.origin : undefined
+    },
+    events: {
+      onReady: () => {
+        ytReady = true;
+        // A política de referrer evita o erro 153
+        const f = ytPlayer.getIframe();
+        f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        f.setAttribute('allow', 'autoplay; encrypted-media');
+        // Pré-carregamento: toca sem som por instantes e pausa, para o buffer estar pronto na abertura
+        ytPlayer.mute();
+        ytPlayer.seekTo(START_AT, true);
+        ytPlayer.playVideo();
+        if (opened) startMusic();
+      },
+      onError: e => {
+        console.warn('YouTube erro', e.data);
+        hint.textContent = location.protocol === 'file:'
+          ? '⚠️ Abre a página por um link (http/https) para a música tocar'
+          : '⚠️ Não foi possível tocar a música (erro ' + e.data + ')';
+        hint.classList.add('show');
+      },
+      onStateChange: e => {
+        if (e.data === YT.PlayerState.PLAYING && !opened && !preloaded) {
+          preloaded = true;
+          ytPlayer.pauseVideo();
+          ytPlayer.seekTo(START_AT, true);
+          return;
+        }
+        if (e.data === YT.PlayerState.PLAYING && opened) {
+          playing = true;
+          if (!ytPlayer.isMuted()) hint.classList.remove('show');
+        }
+      }
+    }
+  });
+};
+
+/* ---------- Música ---------- */
+function startMusic() {
+  if (!ytReady) return;               // arranca quando o leitor ficar pronto
+  preloaded = true;
+  if (ytPlayer.getCurrentTime() > START_AT + 1) ytPlayer.seekTo(START_AT, true);
+  ytPlayer.unMute();
+  ytPlayer.setVolume(100);
+  ytPlayer.playVideo();
+  // Se o navegador bloquear o som, toca sem som e pede um toque
+  setTimeout(() => {
+    if (!playing) {
+      ytPlayer.mute();
+      ytPlayer.playVideo();
+      hint.classList.add('show');
+    } else if (ytPlayer.isMuted()) {
+      hint.classList.add('show');
+    }
+  }, 1500);
+}
+
+function onUserInteraction() {
+  if (!opened || !ytReady) return;
+  ytPlayer.unMute();
+  ytPlayer.setVolume(100);
+  ytPlayer.playVideo();
+  hint.classList.remove('show');
+}
+['pointerdown', 'touchstart', 'keydown'].forEach(ev =>
+  document.addEventListener(ev, onUserInteraction, { passive: true })
+);
+
+/* ---------- Abertura automática ---------- */
+function openSurprise() {
+  opened = true;
+  startMusic();
+  stage.classList.add('open');
+  countdown.textContent = 'A surpresa é tua ❤️';
+}
+
+let left = OPEN_DELAY;
+const timer = setInterval(() => {
+  left--;
+  if (left > 0) {
+    countdown.textContent = `A abrir em ${left}…`;
+  } else {
+    clearInterval(timer);
+    openSurprise();
+  }
+}, 1000);
+</script>
+</body>
+</html>
